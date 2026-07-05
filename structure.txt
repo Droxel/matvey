@@ -1,0 +1,47 @@
+Структура папок
+Серийный номер тома: 389B-D8B9
+C:.
+|   index.html
+|   structure.txt
+|   
+\---assets
+    +---backgrounds
+    |       background_hearts.jpg
+    |       neon.jpg
+    |       neon1.webp
+    |       neon2.webp
+    |       neon3.jpg
+    |       
+    +---dr
+    |       1.webp
+    |       dr-lisichka-tyulpany-pozdravok.gif
+    |       images (1).jpg
+    |       images (2).jpg
+    |       images (3).jpg
+    |       images (4).jpg
+    |       images.jpg
+    |       images.png
+    |       
+    +---matvey
+    |       avatar.jpg
+    |       main.jpg
+    |       photo_2025-04-18_19-03-37.jpg
+    |       photo_2025-09-01_13-09-46.jpg
+    |       photo_2026-01-29_00-03-51.jpg
+    |       photo_2026-01-29_00-03-53.jpg
+    |       photo_2026-04-03_19-41-52.jpg
+    |       photo_2026-04-03_19-41-55.jpg
+    |       photo_2026-04-03_19-41-56.jpg
+    |       photo_2026-04-03_19-41-59.jpg
+    |       photo_2026-07-05_19-27-35.jpg
+    |       photo_2026-07-05_19-27-42.jpg
+    |       photo_2026-07-05_19-27-44.jpg
+    |       
+    +---music
+    |       Barbarika_-_S_Dnem_Rozhdeniya_73513282 (1).mp3
+    |       DJ.ILHAM_-_Digidi_Digidi_remix_Muztopa.com_(SkySound.cc).mp3
+    |       
+    \---sounds
+            firework.mp3
+            pipe.mp3
+            
