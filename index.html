@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>С днём рождения, Матвей! 🎉</title>
+    
+    <style>
+        /* БАЗОВЫЕ СТИЛИ И СБРОС */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* Защита от случайного выделения на мобилках */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #111;
+            color: #fff;
+            position: relative;
+        }
+
+        /* ФОН САЙТА */
+        #main-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+            filter: brightness(0.6);
+            transition: background-image 1s ease;
+        }
+
+        /* КОНТЕЙНЕР ДЛЯ ЛЕТАЮЩИХ ФОТОК */
+        #floating-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none; /* Чтобы не мешали кликать на кнопки, если не попали в фотку */
+        }
+
+        .floating-photo {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 3px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            pointer-events: auto;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: floatAnim 10s infinite alternate ease-in-out;
+        }
+
+        .floating-photo:active {
+            transform: scale(2) rotate(10deg) !important;
+            z-index: 100;
+        }
+
+        @keyframes floatAnim {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, -30px) rotate(15deg); }
+            50% { transform: translate(-20px, 20px) rotate(-10deg); }
+            75% { transform: translate(30px, 30px) rotate(5deg); }
+            100% { transform: translate(-10px, -20px) rotate(-15deg); }
+        }
+
+        /* ГЛАВНЫЙ ИНТЕРФЕЙС */
+        #ui-layer {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .glass-box {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            border-radius: 24px;
+            border: 2px solid rgba(255,255,255,0.2);
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* АВАТАР */
+        .avatar-wrap {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px auto;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(45deg, #ff00cc, #3333ff);
+            animation: spinBg 5s linear infinite;
+        }
+
+        @keyframes spinBg {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #fff;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            line-height: 1.3;
+        }
+
+        /* КНОПКИ */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(to bottom, #ff7e5f, #feb47b);
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 6px 0 #d35400, 0 10px 20px rgba(0,0,0,0.4);
+            cursor: pointer;
+            transition: all 0.1s;
+            text-transform: uppercase;
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #d35400, 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        .btn-game {
+            background: linear-gradient(to bottom, #00c6ff, #0072ff);
+            box-shadow: 0 6px 0 #0056b3, 0 10px 20px rgba(0,0,0,0.4);
+        }
+        .btn-game:active {
+            box-shadow: 0 0px 0 #0056b3, 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        /* ОВЕРЛЕЙ МЕМА */
+        #meme-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        #meme-img {
+            max-width: 90%;
+            max-height: 80%;
+            border-radius: 20px;
+            border: 5px solid #fff;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            transform: scale(0);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .show-meme #meme-img {
+            transform: scale(1) rotate(calc( -5deg + 10deg * var(--rand) )); /* Случайный наклон */
+        }
+
+        /* ОВЕРЛЕЙ ИГРЫ */
+        #game-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #222;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-header {
+            width: 100%;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111;
+        }
+
+        .close-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 0 #c0392b;
+        }
+
+        .close-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #c0392b;
+        }
+
+        .score-board {
+            font-size: 24px;
+            font-weight: bold;
+            color: #eccc68;
+        }
+
+        #game-canvas-container {
+            flex-grow: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            position: relative;
+        }
+
+        canvas {
+            background-color: #fafafa;
+            border-radius: 12px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+            max-width: 100%;
+            max-height: 100%;
+            touch-action: none; /* Запрет скролла при свайпе по игре */
+        }
+
+        #game-over-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            display: none;
+        }
+
+        #game-over-screen h2 {
+            color: #ff4757;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        #game-over-screen p { margin-bottom: 20px; font-size: 20px; }
+        
+        .hint {
+            position: absolute;
+            bottom: 30px;
+            opacity: 0.5;
+            font-size: 14px;
+        }
+
+        /* Плеер (скрытый) */
+        #audio-elements { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Динамический фон -->
+    <div id="main-bg"></div>
+
+    <!-- Контейнер для летающих фото -->
+    <div id="floating-container"></div>
+
+    <!-- Главное меню -->
+    <div id="ui-layer">
+        <div class="glass-box">
+            <div class="avatar-wrap">
+                <img src="assets/matvey/avatar.jpg" alt="Матвей" class="avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'50\' fill=\'%23555\'/%3E%3Ctext x=\'50\' y=\'55\' text-anchor=\'middle\' fill=\'white\' font-size=\'20\'%3EФото%3C/text%3E%3C/svg%3E'">
+            </div>
+            
+            <h1>С днём рождения,<br>Матвей! 🎉</h1>
+            
+            <button class="btn" id="btn-meme">🤪 Показать мем</button>
+            <button class="btn btn-game" id="btn-game">🎮 ИГРА МАТВЕЙ</button>
+            
+            <p style="margin-top: 15px; font-size: 12px; color: #aaa;">Включи звук! Кликай по фоткам!</p>
+        </div>
+    </div>
+
+    <!-- Попап с мемом -->
+    <div id="meme-overlay">
+        <img id="meme-img" src="" alt="Мем">
+        <p style="margin-top:20px; font-weight:bold; color:#fff; text-shadow: 1px 1px 5px #000;">(Кликни, чтобы закрыть)</p>
+    </div>
+
+    <!-- Окно мини-игры -->
+    <div id="game-overlay">
+        <div class="game-header">
+            <div class="score-board">Счёт: <span id="score">0</span></div>
+            <button class="close-btn" id="btn-close-game">ВЫЙТИ</button>
+        </div>
+        
+        <div id="game-canvas-container">
+            <canvas id="gameCanvas" width="800" height="300"></canvas>
+            
+            <div id="game-over-screen">
+                <h2>GAME OVER</h2>
+                <p>Ты собрал: <span id="final-score">0</span> очков</p>
+                <button class="btn btn-game" id="btn-restart">Играть снова</button>
+            </div>
+            
+            <div class="hint" id="game-hint">Тапни по экрану или жми Пробел, чтобы прыгать!</div>
+        </div>
+    </div>
+
+    <script>
+        // --- ДАННЫЕ ПРОЕКТА (строго по структуре) ---
+        const assets = {
+            backgrounds: [
+                'assets/backgrounds/background_hearts.jpg',
+                'assets/backgrounds/neon.jpg',
+                'assets/backgrounds/neon1.webp',
+                'assets/backgrounds/neon2.webp',
+                'assets/backgrounds/neon3.jpg'
+            ],
+            drMemes: [
+                'assets/dr/1.webp',
+                'assets/dr/dr-lisichka-tyulpany-pozdravok.gif',
+                'assets/dr/images.jpg',
+                'assets/dr/images.png',
+                'assets/dr/images (1).jpg',
+                'assets/dr/images (2).jpg',
+                'assets/dr/images (3).jpg',
+                'assets/dr/images (4).jpg'
+            ],
+            matveyPhotos: [
+                'assets/matvey/avatar.jpg',
+                'assets/matvey/photo_2026-01-29_00-03-51.jpg',
+                'assets/matvey/photo_2026-01-29_00-03-53.jpg',
+                'assets/matvey/photo_2026-04-03_19-41-52.jpg',
+                'assets/matvey/photo_2026-04-03_19-41-55.jpg',
+                'assets/matvey/photo_2026-04-03_19-41-56.jpg',
+                'assets/matvey/photo_2026-04-03_19-41-59.jpg'
+            ],
+            music: 'assets/music/Barbarika_-_S_Dnem_Rozhdeniya_73513282 (1).mp3',
+            sounds: {
+                pipe: 'assets/sounds/pipe.mp3',
+                firework: 'assets/sounds/firework.mp3'
+            }
+        };
+
+        // --- ИНИЦИАЛИЗАЦИЯ АУДИО ---
+        const bgMusic = new Audio(assets.music);
+        bgMusic.loop = true;
+        bgMusic.volume = 0.3; // Тихий фон
+
+        const sndPipe = new Audio(assets.sounds.pipe);
+        const sndFirework = new Audio(assets.sounds.firework);
+
+        let audioStarted = false;
+
+        // Запуск музыки по первому клику (требование браузеров)
+        document.body.addEventListener('pointerdown', () => {
+            if (!audioStarted) {
+                bgMusic.play().catch(()=>console.log("Автоплей заблокирован, нужен еще клик"));
+                audioStarted = true;
+            }
+        }, { once: true });
+
+
+        // --- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
+        const getRandomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        
+        const playSound = (audioObj) => {
+            if(!audioStarted) return;
+            audioObj.currentTime = 0;
+            audioObj.play().catch(e=>console.log("Audio error:", e));
+        };
+
+
+        // --- ЛОГИКА ГЛАВНОГО ЭКРАНА И ФОТОК ---
+        
+        function setupMainScreen() {
+            // Установка случайного фона
+            document.getElementById('main-bg').style.backgroundImage = `url('${getRandomItem(assets.backgrounds)}')`;
+
+            // Разбрасываем фото Матвея по экрану
+            const container = document.getElementById('floating-container');
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+
+            // Количество летающих фото (зависит от размера экрана, чтобы не перегружать)
+            const photoCount = Math.min(assets.matveyPhotos.length, screenWidth < 600 ? 4 : 6);
+
+            for (let i = 0; i < photoCount; i++) {
+                let img = document.createElement('img');
+                // Берем фото по порядку или случайно
+                img.src = assets.matveyPhotos[i % assets.matveyPhotos.length];
+                img.className = 'floating-photo';
+                
+                // Рандомная начальная позиция (отступаем от краев)
+                const startX = Math.random() * (screenWidth - 100);
+                const startY = Math.random() * (screenHeight - 100);
+                
+                img.style.left = startX + 'px';
+                img.style.top = startY + 'px';
+                
+                // Разная скорость анимации
+                img.style.animationDuration = (8 + Math.random() * 7) + 's';
+                img.style.animationDelay = (Math.random() * 5) + 's';
+
+                // Интерактив: при клике фото "пукает" и увеличивается (через CSS :active)
+                img.addEventListener('pointerdown', () => {
+                    playSound(sndPipe);
+                });
+
+                // Фолбэк на случай отсутствия фото
+                img.onerror = function() { this.style.display = 'none'; };
+
+                container.appendChild(img);
+            }
+        }
+
+        // --- ЛОГИКА КНОПКИ МЕМОВ ---
+        
+        const btnMeme = document.getElementById('btn-meme');
+        const memeOverlay = document.getElementById('meme-overlay');
+        const memeImg = document.getElementById('meme-img');
+
+        btnMeme.addEventListener('click', () => {
+            // Выбираем рандомный мем
+            const randomMeme = getRandomItem(assets.drMemes);
+            memeImg.src = randomMeme;
+            
+            // Задаем случайный наклон через CSS переменную
+            memeImg.style.setProperty('--rand', Math.random());
+
+            memeOverlay.style.display = 'flex';
+            
+            // Небольшая задержка перед добавлением класса для анимации
+            requestAnimationFrame(() => {
+                memeOverlay.classList.add('show-meme');
+                playSound(sndPipe);
+            });
+        });
+
+        // Закрытие мема по клику куда угодно
+        memeOverlay.addEventListener('click', () => {
+            memeOverlay.classList.remove('show-meme');
+            setTimeout(() => {
+                memeOverlay.style.display = 'none';
+            }, 300); // время транзишена
+        });
+
+
+        // --- ЛОГИКА МИНИ-ИГРЫ (DINO CLONE) ---
+        
+        const btnGame = document.getElementById('btn-game');
+        const gameOverlay = document.getElementById('game-overlay');
+        const btnCloseGame = document.getElementById('btn-close-game');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const finalScoreEl = document.getElementById('final-score');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const btnRestart = document.getElementById('btn-restart');
+        const gameHint = document.getElementById('game-hint');
+
+        // Изображения для игры
+        const playerImg = new Image();
+        playerImg.src = 'assets/matvey/avatar.jpg';
+        
+        // Массив загруженных картинок препятствий
+        const obstacleImgs = [];
+        assets.drMemes.forEach(src => {
+            let img = new Image();
+            img.src = src;
+            obstacleImgs.push(img);
+        });
+
+        // Состояние игры
+        let gameLoopId;
+        let isPlaying = false;
+        let frames = 0;
+        let score = 0;
+        let gameSpeed = 5;
+
+        // Игрок
+        const dino = {
+            x: 50,
+            y: 0,
+            size: 50, // Аватар будет квадратным 50x50
+            dy: 0,
+            gravity: 0.6,
+            jumpPower: -12,
+            groundY: 0 // Вычисляется динамически
+        };
+
+        // Препятствия
+        let obstacles = [];
+
+        function resizeCanvas() {
+            // Делаем канвас адаптивным к экрану, сохраняя пропорции
+            const container = document.getElementById('game-canvas-container');
+            const maxWidth = Math.min(800, window.innerWidth - 20);
+            
+            // Фиксируем внутреннее разрешение для стабильной физики
+            canvas.width = 800;
+            canvas.height = 300;
+            
+            dino.groundY = canvas.height - dino.size - 20; // 20px отступ снизу (земля)
+            
+            if (!isPlaying && dino.y === 0) {
+                dino.y = dino.groundY; // Изначальная позиция
+            }
+        }
+
+        function drawPlayer() {
+            ctx.save();
+            ctx.beginPath();
+            // Рисуем кружок аватара для красоты
+            ctx.arc(dino.x + dino.size/2, dino.y + dino.size/2, dino.size/2, 0, Math.PI * 2);
+            ctx.clip();
+            // Если картинка загрузилась - рисуем её, иначе цветной квадрат
+            if (playerImg.complete && playerImg.naturalHeight !== 0) {
+                ctx.drawImage(playerImg, dino.x, dino.y, dino.size, dino.size);
+            } else {
+                ctx.fillStyle = '#ff00cc';
+                ctx.fillRect(dino.x, dino.y, dino.size, dino.size);
+            }
+            ctx.restore();
+            
+            // Бордюрчик
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(dino.x + dino.size/2, dino.y + dino.size/2, dino.size/2, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function handleObstacles() {
+            // Генерация препятствий (раз в 90 кадров, постепенно уменьшаем с ростом скорости)
+            let spawnRate = Math.max(40, 100 - Math.floor(score / 5));
+            
+            if (frames % spawnRate === 0) {
+                let size = 40 + Math.random() * 30; // Рандомный размер мема
+                // Выбираем рандомную картинку мема
+                let img = getRandomItem(obstacleImgs);
+                
+                obstacles.push({
+                    x: canvas.width,
+                    y: canvas.height - size - 20,
+                    size: size,
+                    img: img
+                });
+            }
+
+            for (let i = 0; i < obstacles.length; i++) {
+                let obs = obstacles[i];
+                obs.x -= gameSpeed;
+
+                // Отрисовка
+                if (obs.img.complete && obs.img.naturalHeight !== 0) {
+                    ctx.drawImage(obs.img, obs.x, obs.y, obs.size, obs.size);
+                } else {
+                    ctx.fillStyle = '#333';
+                    ctx.fillRect(obs.x, obs.y, obs.size, obs.size);
+                }
+
+                // Проверка столкновения (Bounding Box с небольшим прощением (tolerance))
+                const tolerance = 10;
+                if (
+                    dino.x < obs.x + obs.size - tolerance &&
+                    dino.x + dino.size - tolerance > obs.x &&
+                    dino.y < obs.y + obs.size - tolerance &&
+                    dino.y + dino.size - tolerance > obs.y
+                ) {
+                    gameOver();
+                }
+            }
+
+            // Удаление ушедших за экран
+            obstacles = obstacles.filter(obs => obs.x + obs.size > 0);
+        }
+
+        function drawEnvironment() {
+            // Земля
+            ctx.fillStyle = '#ccc';
+            ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
+        }
+
+        function gameLoop() {
+            if (!isPlaying) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Физика гравитации
+            dino.dy += dino.gravity;
+            dino.y += dino.dy;
+
+            // Остановка на земле
+            if (dino.y >= dino.groundY) {
+                dino.y = dino.groundY;
+                dino.dy = 0;
+            }
+
+            drawEnvironment();
+            handleObstacles();
+            drawPlayer();
+
+            // Обновление счета и сложности
+            frames++;
+            if (frames % 10 === 0) {
+                score++;
+                scoreEl.innerText = score;
+                // Ускорение игры
+                if (score % 100 === 0) gameSpeed += 0.5;
+            }
+
+            gameLoopId = requestAnimationFrame(gameLoop);
+        }
+
+        function jump() {
+            if (!isPlaying) return;
+            // Прыжок возможен только если на земле
+            if (dino.y === dino.groundY) {
+                dino.dy = dino.jumpPower;
+                gameHint.style.opacity = '0'; // Скрываем подсказку после первого прыжка
+            }
+        }
+
+        function startGame() {
+            resizeCanvas();
+            dino.y = dino.groundY;
+            dino.dy = 0;
+            obstacles = [];
+            score = 0;
+            frames = 0;
+            gameSpeed = 6;
+            scoreEl.innerText = score;
+            gameOverScreen.style.display = 'none';
+            gameHint.style.opacity = '0.5';
+            isPlaying = true;
+            gameLoop();
+        }
+
+        function gameOver() {
+            isPlaying = false;
+            cancelAnimationFrame(gameLoopId);
+            playSound(sndFirework);
+            
+            finalScoreEl.innerText = score;
+            gameOverScreen.style.display = 'block';
+            
+            // Тряска экрана (мемный эффект)
+            canvas.style.transform = 'translate(5px, 5px)';
+            setTimeout(() => canvas.style.transform = 'translate(-5px, -5px)', 50);
+            setTimeout(() => canvas.style.transform = 'translate(5px, -5px)', 100);
+            setTimeout(() => canvas.style.transform = 'translate(0, 0)', 150);
+        }
+
+        // --- УПРАВЛЕНИЕ ---
+        
+        // Открытие / Закрытие игры
+        btnGame.addEventListener('click', () => {
+            gameOverlay.style.display = 'flex';
+            setTimeout(startGame, 100); // Даем DOM время на рендер
+        });
+
+        btnCloseGame.addEventListener('click', () => {
+            gameOverlay.style.display = 'none';
+            isPlaying = false;
+            cancelAnimationFrame(gameLoopId);
+        });
+
+        btnRestart.addEventListener('click', startGame);
+
+        // Управление прыжком (Пробел на ПК, Тап на мобилке)
+        window.addEventListener('keydown', (e) => {
+            if ((e.code === 'Space' || e.code === 'ArrowUp') && gameOverlay.style.display === 'flex') {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        // Тач/клик по области игры
+        const gameContainer = document.getElementById('game-canvas-container');
+        gameContainer.addEventListener('pointerdown', (e) => {
+            // Если кликнули не по кнопке рестарта - прыгаем
+            if (e.target !== btnRestart) {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (gameOverlay.style.display === 'flex') resizeCanvas();
+        });
+
+        // --- ЗАПУСК ---
+        window.onload = () => {
+            setupMainScreen();
+            resizeCanvas();
+        };
+
+    </script>
+</body>
+</html>
